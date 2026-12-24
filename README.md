@@ -39,22 +39,32 @@ matters, deny shell reads of `~/.overleaf-mcp` in your Claude Code permissions.
 
 ### 1. Install
 
-```bash
-git clone https://github.com/rutwikg/overleaf-mcp C:\path\to\overleaf-mcp
-cd C:\path\to\overleaf-mcp
-uv sync
+You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/). On
+Windows, in PowerShell (reopen it afterwards):
+
+```powershell
+winget install Git.Git
+winget install astral-sh.uv
 ```
 
-The server executable is `C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe`.
-Always give clients this full path; they do not inherit your shell's PATH.
+Then install the server:
+
+```powershell
+uv tool install git+https://github.com/rutwikg/overleaf-mcp
+```
+
+This puts the executable at `%USERPROFILE%\.local\bin\overleaf-mcp.exe`
+(`~/.local/bin/overleaf-mcp` on macOS and Linux). Always give clients the full
+path; they do not inherit your shell's PATH. Update later with
+`uv tool upgrade overleaf-mcp`.
 
 ### 2. Store your Overleaf Git token
 
 In Overleaf: **Account Settings > Git integration > Generate token**. Then, in a
 terminal (the token is read with hidden input and saved to `~/.overleaf-mcp/token`):
 
-```bash
-C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe login
+```powershell
+& "$env:USERPROFILE\.local\bin\overleaf-mcp.exe" login
 ```
 
 ### 3. Register the projects Claude may use
@@ -62,8 +72,8 @@ C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe login
 The alias is what you will say to Claude. The URL is the one in your browser
 when the project is open.
 
-```bash
-C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe add thesis https://www.overleaf.com/project/0123456789abcdef01234567
+```powershell
+& "$env:USERPROFILE\.local\bin\overleaf-mcp.exe" add thesis https://www.overleaf.com/project/0123456789abcdef01234567
 ```
 
 `add` checks that the token can reach the project. Other commands: `list`, `rename OLD NEW`,
@@ -73,8 +83,8 @@ C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe add thesis https://www.ov
 
 Register the server once, for all your sessions:
 
-```bash
-claude mcp add --scope user overleaf -- C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe
+```powershell
+claude mcp add --scope user overleaf -- "$env:USERPROFILE\.local\bin\overleaf-mcp.exe"
 ```
 
 Then, in any session, either say *"attach my thesis project"* or use the slash
@@ -96,7 +106,7 @@ To make every session started in a folder work on one project only, put a
 {
   "mcpServers": {
     "overleaf": {
-      "command": "D:\\Work\\AgenticAI\\OverleafMCP\\.venv\\Scripts\\overleaf-mcp.exe",
+      "command": "C:\\Users\\<username>\\.local\\bin\\overleaf-mcp.exe",
       "env": { "OVERLEAF_PROJECT": "thesis" }
     }
   }
@@ -115,7 +125,7 @@ restart Claude Desktop:
 {
   "mcpServers": {
     "overleaf": {
-      "command": "D:\\Work\\AgenticAI\\OverleafMCP\\.venv\\Scripts\\overleaf-mcp.exe"
+      "command": "C:\\Users\\<username>\\.local\\bin\\overleaf-mcp.exe"
     }
   }
 }
@@ -196,8 +206,11 @@ commit name.
 ## Development
 
 ```bash
+git clone https://github.com/rutwikg/overleaf-mcp
+cd overleaf-mcp
+uv sync
 uv run pytest
-npx @modelcontextprotocol/inspector C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe
+npx @modelcontextprotocol/inspector uv run overleaf-mcp
 ```
 
 Tests run against a fake Overleaf made of bare Git repos over `file://`; only

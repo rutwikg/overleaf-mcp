@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "overleaf": {
-      "command": "C:\path\to\overleaf-mcp\.venv\Scripts\overleaf-mcp.exe",
+      "command": "C:\\Users\\<username>\\.local\\bin\\overleaf-mcp.exe",
       "env": { "OVERLEAF_PROJECT": "thesis" }
     }
   }
